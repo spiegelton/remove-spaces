@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Remove Spaces from Filenames in Folder</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+
+    <div class="w-full min-h-screen flex flex-row items-center justify-center">
+        <div class="max-w-[500px] w-full border border-gray-200 rounded-3xl mx-auto shadow-lg bg-gray-50 divide-y divide-gray-200">
+            <h2 class="p-4 md:p-6">Select a Folder</h2>
+            <div class="p-4 md:p-6 space-y-8">
+                <input type="file" id="folderInput" webkitdirectory multiple class="w-full p-10 border-2 border-dashed text-center rounded-xl"/>
+
+                <ul id="fileList"></ul>
+
+                <div class="flex flex-row gap-4">
+                    <button onclick="renameFiles()" class="rounded-lg border border-gray-400 p-3 text-center w-full bg-white shadow cursor-pointer transition-transform hover:scale-105">Rename Files</button>
+                    <button onclick="downloadAll()" class="rounded-lg border border-stone-700 p-3 text-center w-full bg-stone-900 shadow cursor-pointer transition-transform hover:scale-105 text-white">Download All Files</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let renamedFiles = [];
+
+        function renameFiles() {
+            const folderInput = document.getElementById("folderInput");
+            const fileList = document.getElementById("fileList");
+            fileList.innerHTML = "";
+            renamedFiles = [];
+
+            if (!folderInput.files.length) {
+                alert("Please select a folder first.");
+                return;
+            }
+
+            Array.from(folderInput.files).forEach(file => {
+                let newFileName = file.name.replace(/\s+/g, "-").replace(/-+/g, "-");
+                let listItem = document.createElement("li");
+                listItem.textContent = `Original: ${file.name} → Renamed: ${newFileName}`;
+                fileList.appendChild(listItem);
+                
+                renamedFiles.push({ file, newFileName });
+            });
+        }
+
+        function downloadAll() {
+            if (renamedFiles.length === 0) {
+                alert("No files to download. Please rename files first.");
+                return;
+            }
+
+            renamedFiles.forEach(({ file, newFileName }) => {
+                const blob = new Blob([file], { type: file.type });
+                const link = document.createElement("a");
+                link.href = URL.createObjectURL(blob);
+                link.download = newFileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            });
+        }
+    </script>
+</body>
+</html>
